@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎂 تولدت مبارک مامان ❤️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #0a0015;
+    font-family: 'Vazirmatn', 'Tahoma', 'Arial', sans-serif;
+  }
+  #canvas-container { position: fixed; inset: 0; }
+
+  /* ==================== INTRO ==================== */
+  .intro {
+    position: fixed; inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5vh;
+    background: radial-gradient(ellipse at center, #2a0a4a 0%, #0a0015 75%);
+    transition: opacity 0.8s ease-out;
+  }
+  .intro.fade-out {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .heart-wrapper {
+    position: relative;
+    width: clamp(170px, 35vmin, 290px);
+    height: clamp(170px, 35vmin, 290px);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .heart-svg {
+    width: 100%; height: 100%;
+    display: block;
+    pointer-events: none;
+    animation: heartbeat 1s ease-in-out infinite;
+    filter: drop-shadow(0 0 25px #ff1493) drop-shadow(0 0 55px #ff69b4);
+    transition: filter 0.3s;
+    transform-origin: center center;
+  }
+  .heart-wrapper:hover .heart-svg {
+    filter: drop-shadow(0 0 45px #ff69b4) drop-shadow(0 0 85px #ffd700);
+  }
+  @keyframes heartbeat {
+    0%   { transform: scale(1); }
+    2%   { transform: scale(1.22); }
+    12%  { transform: scale(1); }
+    24%  { transform: scale(1.15); }
+    40%  { transform: scale(1); }
+    100% { transform: scale(1); }
+  }
+
+  .heart-svg.exploding {
+    animation: explodeHeart 0.7s ease-in forwards;
+  }
+  @keyframes explodeHeart {
+    0%   { transform: scale(1);   filter: drop-shadow(0 0 25px #ff1493) drop-shadow(0 0 55px #ff69b4); opacity: 1; }
+    40%  { transform: scale(2.5); filter: drop-shadow(0 0 80px #ffd700) drop-shadow(0 0 160px #ff69b4) brightness(1.5); opacity: 1; }
+    65%  { transform: scale(3.5); filter: drop-shadow(0 0 150px #ffffff) drop-shadow(0 0 300px #ffd700) brightness(2.2); opacity: 1; }
+    100% { transform: scale(0);   filter: drop-shadow(0 0 0 transparent); opacity: 0; }
+  }
+
+  .burst-ring {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    border: 6px solid #ffd700;
+    border-radius: 50%;
+    transform: scale(0);
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 0 40px #ffd700, inset 0 0 40px #ffd700;
+  }
+  .burst-ring.active {
+    animation: burstRing 0.9s ease-out forwards;
+  }
+  @keyframes burstRing {
+    0%   { transform: scale(0.2); opacity: 1; border-width: 12px; }
+    100% { transform: scale(4);   opacity: 0; border-width: 0px; }
+  }
+
+  .intro-text {
+    font-size: clamp(1.1rem, 4vw, 2rem);
+    font-weight: 700;
+    color: #ffd700;
+    text-shadow: 0 0 10px #ffd700, 0 0 20px #ffa500, 0 0 40px #ff69b4;
+    text-align: center;
+    animation: textFadeIn 1s 0.4s both, textPulse 1.6s 1.4s ease-in-out infinite;
+  }
+  @keyframes textFadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes textPulse {
+    0%, 100% { opacity: 0.82; text-shadow: 0 0 10px #ffd700, 0 0 20px #ffa500, 0 0 40px #ff69b4; }
+    50%      { opacity: 1;    text-shadow: 0 0 20px #ffd700, 0 0 40px #ffa500, 0 0 65px #ff69b4; }
+  }
+
+  body.intro-active .title,
+  body.intro-active .wish-prompt,
+  body.intro-active .signature,
+  body.intro-active .blow-btn,
+  body.intro-active .granted-text {
+    display: none;
+  }
+
+  /* ==================== MAIN SCENE ==================== */
+  .overlay {
+    position: fixed; inset: 0; pointer-events: none; z-index: 10;
+  }
+
+  .title {
+    position: fixed; top: 3vh; left: 50%; transform: translateX(-50%);
+    color: #fff;
+    font-size: clamp(1.4rem, 5vw, 3.5rem);
+    font-weight: 900;
+    text-shadow:
+      0 0 10px #ff69b4, 0 0 20px #ff69b4,
+      0 0 40px #ff69b4, 0 0 80px #ff1493;
+    letter-spacing: 2px;
+    text-align: center;
+    white-space: nowrap;
+    opacity: 0;
+    animation: glow 2.5s ease-in-out infinite alternate, fadeIn 1s 0.1s forwards;
+  }
+  @keyframes glow {
+    from { text-shadow: 0 0 10px #ff69b4, 0 0 20px #ff69b4, 0 0 40px #ff69b4, 0 0 80px #ff1493; }
+    to   { text-shadow: 0 0 20px #ffd700, 0 0 40px #ffd700, 0 0 60px #ff69b4, 0 0 100px #ff1493; }
+  }
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  .wish-prompt {
+    position: fixed; top: 13vh; left: 50%; transform: translateX(-50%);
+    font-size: clamp(0.95rem, 2.8vw, 1.6rem);
+    color: #ffd700;
+    font-weight: 700;
+    text-shadow: 0 0 10px #ffd700, 0 0 20px #ffa500;
+    text-align: center;
+    white-space: nowrap;
+    opacity: 0;
+    animation: fadeIn 0.8s 0.5s forwards, wishFloat 3s 1.3s ease-in-out infinite;
+  }
+  @keyframes wishFloat {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50%      { transform: translateX(-50%) translateY(-8px); }
+  }
+  .wish-prompt.hidden {
+    animation: wishDisappear 0.5s forwards;
+  }
+  @keyframes wishDisappear {
+    from { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    to   { opacity: 0; transform: translateX(-50%) translateY(-30px) scale(0.7); }
+  }
+
+  .granted-text {
+    position: fixed; top: 13vh; left: 50%;
+    transform: translateX(-50%) scale(0.2);
+    font-size: clamp(1.2rem, 4.5vw, 3rem);
+    font-weight: 900;
+    color: #fff;
+    text-align: center;
+    text-shadow:
+      0 0 15px #ffd700, 0 0 30px #ffd700,
+      0 0 50px #ff69b4, 0 0 80px #ff1493;
+    opacity: 0;
+    transition: all 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    max-width: 90vw;
+    white-space: normal;
+    line-height: 1.5;
+  }
+  .granted-text.show {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+
+  .signature {
+    position: fixed; bottom: 3vh; left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(0.95rem, 2.8vw, 1.6rem);
+    font-weight: 700;
+    color: #ffd700;
+    text-shadow: 0 0 12px #ffd700, 0 0 24px #ffa500;
+    padding: 0.55rem 1.6rem;
+    border-radius: 40px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1.5px solid rgba(255, 215, 0, 0.6);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+    white-space: nowrap;
+    opacity: 0;
+    animation: fadeIn 1s 0.7s forwards, sigPulse 2.5s 1.7s infinite;
+    transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .signature.glow {
+    font-size: clamp(1.15rem, 3.5vw, 2rem);
+    box-shadow: 0 0 40px rgba(255, 215, 0, 0.9), inset 0 0 25px rgba(255, 215, 0, 0.3);
+    transform: translateX(-50%) scale(1.08);
+  }
+  @keyframes sigPulse {
+    0%, 100% { filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.6)); }
+    50%      { filter: drop-shadow(0 0 25px rgba(255, 215, 0, 1)); }
+  }
+
+  .blow-btn {
+    position: fixed; bottom: 13vh; left: 50%;
+    transform: translateX(-50%);
+    padding: 1.2rem 2.8rem;
+    font-size: clamp(1.1rem, 3vw, 1.7rem);
+    font-family: inherit;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(135deg, #ff69b4, #ff1493, #9b59ff, #ff69b4);
+    background-size: 300% 300%;
+    border: 3px solid rgba(255, 255, 255, 0.4);
+    border-radius: 60px;
+    cursor: pointer;
+    box-shadow: 0 0 30px #ff69b4, 0 0 60px #9b59ff;
+    z-index: 50;
+    opacity: 0;
+    animation: btnAppear 0.6s 0.8s forwards, btnPulse 2.2s 1.4s infinite, gradientShift 3s ease infinite;
+    transition: filter 0.3s;
+  }
+  .blow-btn:hover {
+    filter: brightness(1.15) drop-shadow(0 0 20px #ffd700);
+  }
+  .blow-btn.hidden {
+    animation: btnDisappear 0.5s forwards;
+    pointer-events: none;
+  }
+  @keyframes btnAppear { to { opacity: 1; } }
+  @keyframes btnDisappear {
+    from { opacity: 1; transform: translateX(-50%) scale(1); }
+    to   { opacity: 0; transform: translateX(-50%) scale(0.4); }
+  }
+  @keyframes btnPulse {
+    0%, 100% { box-shadow: 0 0 30px #ff69b4, 0 0 60px #9b59ff; }
+    50%      { box-shadow: 0 0 50px #ff69b4, 0 0 90px #9b59ff; }
+  }
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+  }
+
+  .flash {
+    position: fixed; inset: 0;
+    background: radial-gradient(circle, #fff8dc, #ffd700);
+    opacity: 0; pointer-events: none; z-index: 1500;
+    transition: opacity 1s ease-out;
+  }
+  .flash.show {
+    opacity: 0.85;
+    transition: opacity 0.05s ease-in;
+  }
+</style>
+</head>
+<body class="intro-active">
+
+<!-- ==================== INTRO ==================== -->
+<div class="intro" id="intro">
+  <div class="heart-wrapper" id="heartBtn">
+    <svg class="heart-svg" id="heartSvg" viewBox="0 0 32 29.6">
+      <defs>
+        <radialGradient id="heartGrad" cx="50%" cy="35%" r="65%">
+          <stop offset="0%"   stop-color="#ffd1e8"/>
+          <stop offset="42%"  stop-color="#ff69b4"/>
+          <stop offset="100%" stop-color="#ff1493"/>
+        </radialGradient>
+      </defs>
+      <path d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z" fill="url(#heartGrad)"/>
+    </svg>
+    <div class="burst-ring" id="burstRing"></div>
+  </div>
+  <div class="intro-text">بزن رو این قلب 💗</div>
+</div>
+
+<!-- ==================== MAIN SCENE ==================== -->
+<div id="canvas-container"></div>
+<div class="overlay">
+  <div class="title">تولدت مبارک مامان ❤️</div>
+  <div class="wish-prompt" id="wishPrompt">✨ آرزو کن مامان، بعد فوت کن ✨</div>
+  <div class="granted-text" id="grantedText">🎉 آرزوت برآورده شد 🎉</div>
+  <div class="signature" id="signature">از طرف عارف 💝</div>
+</div>
+<button class="blow-btn" id="blowBtn">🌬️ فوت کن!</button>
+<div class="flash" id="flash"></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+// ==================== AUDIO ENGINE ====================
+let audioCtx = null;
+let masterGain = null;
+
+function initAudio() {
+  if (audioCtx) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  audioCtx = new AC();
+  masterGain = audioCtx.createGain();
+  masterGain.gain.value = 0.32;
+  const lp = audioCtx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 4500;
+  masterGain.connect(lp).connect(audioCtx.destination);
+}
+
+function playHeartbeat() {
+  if (!audioCtx) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const now = audioCtx.currentTime;
+
+  // Lub
+  const osc1 = audioCtx.createOscillator();
+  osc1.type = 'sine';
+  osc1.frequency.setValueAtTime(68, now);
+  osc1.frequency.exponentialRampToValueAtTime(42, now + 0.15);
+  const g1 = audioCtx.createGain();
+  g1.gain.setValueAtTime(0, now);
+  g1.gain.linearRampToValueAtTime(0.48, now + 0.015);
+  g1.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+  osc1.connect(g1).connect(audioCtx.destination);
+  osc1.start(now);
+  osc1.stop(now + 0.32);
+
+  // Dub
+  const osc2 = audioCtx.createOscillator();
+  osc2.type = 'sine';
+  osc2.frequency.setValueAtTime(58, now + 0.22);
+  osc2.frequency.exponentialRampToValueAtTime(36, now + 0.37);
+  const g2 = audioCtx.createGain();
+  g2.gain.setValueAtTime(0, now + 0.22);
+  g2.gain.linearRampToValueAtTime(0.34, now + 0.235);
+  g2.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+  osc2.connect(g2).connect(audioCtx.destination);
+  osc2.start(now + 0.22);
+  osc2.stop(now + 0.5);
+}
+
+let heartbeatInterval = null;
+
+function startHeartbeat() {
+  if (heartbeatInterval) return;
+  initAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  // Restart CSS animation to sync with sound
+  const svg = document.getElementById('heartSvg');
+  if (svg) {
+    svg.style.animation = 'none';
+    svg.getBoundingClientRect();
+    svg.style.animation = '';
+  }
+  playHeartbeat();
+  heartbeatInterval = setInterval(playHeartbeat, 1000);
+}
+
+function stopHeartbeat() {
+  if (heartbeatInterval) {
+    clearInterval(heartbeatInterval);
+    heartbeatInterval = null;
+  }
+}
+
+function playExplosion() {
+  initAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const now = audioCtx.currentTime;
+
+  // Low boom
+  const osc = audioCtx.createOscillator();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(150, now);
+  osc.frequency.exponentialRampToValueAtTime(32, now + 0.6);
+  const g1 = audioCtx.createGain();
+  g1.gain.setValueAtTime(0.75, now);
+  g1.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+  osc.connect(g1).connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + 0.85);
+
+  // Noise burst (crackle)
+  const bufferSize = audioCtx.sampleRate * 0.6;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buffer;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.Q.value = 0.7;
+  filter.frequency.setValueAtTime(2200, now);
+  filter.frequency.exponentialRampToValueAtTime(300, now + 0.45);
+  const g2 = audioCtx.createGain();
+  g2.gain.setValueAtTime(0.45, now);
+  g2.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+  noise.connect(filter).connect(g2).connect(audioCtx.destination);
+  noise.start(now);
+  noise.stop(now + 0.65);
+}
+
+// ==================== MELODY + SFX ====================
+const noteFreq = {
+  G4: 392.00, A4: 440.00, B4: 493.88,
+  C5: 523.25, D5: 587.33, E5: 659.25,
+  F5: 698.46, G5: 783.99
+};
+
+const melody = [
+  ['G4', 0.40], ['G4', 0.20], ['A4', 0.60], ['G4', 0.60], ['C5', 0.60], ['B4', 1.20],
+  ['G4', 0.40], ['G4', 0.20], ['A4', 0.60], ['G4', 0.60], ['D5', 0.60], ['C5', 1.20],
+  ['G4', 0.40], ['G4', 0.20], ['G5', 0.60], ['E5', 0.60], ['C5', 0.60], ['B4', 0.40], ['A4', 1.20],
+  ['F5', 0.40], ['F5', 0.20], ['E5', 0.60], ['C5', 0.60], ['D5', 0.60], ['C5', 1.20]
+];
+
+function playNote(freq, startTime, duration, volume = 0.5) {
+  const osc = audioCtx.createOscillator();
+  osc.type = 'sine'; osc.frequency.value = freq;
+  const osc2 = audioCtx.createOscillator();
+  osc2.type = 'triangle'; osc2.frequency.value = freq * 2;
+  const osc3 = audioCtx.createOscillator();
+  osc3.type = 'sine'; osc3.frequency.value = freq * 3;
+
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0, startTime);
+  g.gain.linearRampToValueAtTime(volume, startTime + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, startTime + duration + 0.7);
+
+  const g2 = audioCtx.createGain();
+  g2.gain.setValueAtTime(0, startTime);
+  g2.gain.linearRampToValueAtTime(volume * 0.22, startTime + 0.01);
+  g2.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.5 + 0.35);
+
+  const g3 = audioCtx.createGain();
+  g3.gain.setValueAtTime(0, startTime);
+  g3.gain.linearRampToValueAtTime(volume * 0.07, startTime + 0.008);
+  g3.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.3 + 0.25);
+
+  osc.connect(g).connect(masterGain);
+  osc2.connect(g2).connect(masterGain);
+  osc3.connect(g3).connect(masterGain);
+
+  osc.start(startTime); osc2.start(startTime); osc3.start(startTime);
+  osc.stop(startTime + duration + 1);
+  osc2.stop(startTime + duration + 1);
+  osc3.stop(startTime + duration + 1);
+}
+
+function playHappyBirthday() {
+  initAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  let t = audioCtx.currentTime + 0.15;
+  melody.forEach(([note, dur]) => {
+    playNote(noteFreq[note], t, dur, 0.52);
+    t += dur;
+  });
+}
+
+function playBlowSound() {
+  initAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const now = audioCtx.currentTime;
+  const bufferSize = audioCtx.sampleRate * 1.5;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+  const noise = audioCtx.createBufferSource();
+  noise.buffer = buffer;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.Q.value = 1.2;
+  filter.frequency.setValueAtTime(2400, now);
+  filter.frequency.exponentialRampToValueAtTime(280, now + 1.2);
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0, now);
+  g.gain.linearRampToValueAtTime(0.28, now + 0.12);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+  noise.connect(filter).connect(g).connect(masterGain);
+  noise.start(now);
+  noise.stop(now + 1.6);
+}
+
+function playSparkle() {
+  initAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const now = audioCtx.currentTime;
+  [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568.0].forEach((freq, i) => {
+    playNote(freq, now + i * 0.07, 0.35, 0.38);
+  });
+}
+
+// ==================== INTRO LOGIC ====================
+const intro = document.getElementById('intro');
+const heartBtn = document.getElementById('heartBtn');
+let introClicked = false;
+
+heartBtn.addEventListener('click', () => {
+  if (introClicked) return;
+  introClicked = true;
+
+  // 1) Start heartbeat sound + synced beating animation
+  startHeartbeat();
+
+  // 2) After ~2.5s of beating, EXPLODE
+  setTimeout(() => {
+    stopHeartbeat();
+
+    const svg = document.getElementById('heartSvg');
+    if (svg) svg.classList.add('exploding');
+
+    const ring = document.getElementById('burstRing');
+    if (ring) ring.classList.add('active');
+
+    playExplosion();
+
+    // Flash
+    const flashEl = document.getElementById('flash');
+    flashEl.classList.add('show');
+    setTimeout(() => flashEl.classList.remove('show'), 100);
+
+    // 3) Fade intro to reveal main scene
+    setTimeout(() => {
+      intro.classList.add('fade-out');
+      document.body.classList.remove('intro-active');
+      setTimeout(() => {
+        intro.style.display = 'none';
+      }, 850);
+    }, 200);
+  }, 2500);
+});
+
+// ==================== THREE.JS SETUP ====================
+const container = document.getElementById('canvas-container');
+const scene = new THREE.Scene();
+const fogIdle = new THREE.Color(0x0a0015);
+const fogGranted = new THREE.Color(0x4a1a6a);
+scene.fog = new THREE.FogExp2(fogIdle, 0.008);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 500);
+camera.position.set(0, 4, 14);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.3;
+container.appendChild(renderer.domElement);
+
+// ==================== BACKGROUND ====================
+const bgUniforms = {
+  topColor: { value: new THREE.Color(0x3a0a6a) },
+  midColor: { value: new THREE.Color(0x1a0035) },
+  botColor: { value: new THREE.Color(0x050010) }
+};
+const skyIdle = {
+  top: new THREE.Color(0x3a0a6a),
+  mid: new THREE.Color(0x1a0035),
+  bot: new THREE.Color(0x050010)
+};
+const skyGranted = {
+  top: new THREE.Color(0xff8ec4),
+  mid: new THREE.Color(0xff6b9d),
+  bot: new THREE.Color(0x4a1a6a)
+};
+
+const bgGeo = new THREE.SphereGeometry(150, 32, 32);
+const bgMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide,
+  depthWrite: false,
+  uniforms: bgUniforms,
+  vertexShader: `
+    varying vec3 vWorld;
+    void main() {
+      vWorld = normalize(position);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: `
+    varying vec3 vWorld;
+    uniform vec3 topColor; uniform vec3 midColor; uniform vec3 botColor;
+    void main() {
+      float y = vWorld.y * 0.5 + 0.5;
+      vec3 col = y > 0.5 ? mix(midColor, topColor, (y - 0.5) * 2.0)
+                         : mix(botColor, midColor, y * 2.0);
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `
+});
+scene.add(new THREE.Mesh(bgGeo, bgMat));
+
+// ==================== LIGHTS ====================
+const ambientLight = new THREE.AmbientLight(0x9988aa, 0.55);
+scene.add(ambientLight);
+
+const keyLight = new THREE.DirectionalLight(0xffe4f0, 1.3);
+keyLight.position.set(6, 12, 8);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1024, 1024);
+keyLight.shadow.camera.left = -15;
+keyLight.shadow.camera.right = 15;
+keyLight.shadow.camera.top = 15;
+keyLight.shadow.camera.bottom = -15;
+scene.add(keyLight);
+
+const rimPink = new THREE.PointLight(0xff69b4, 3, 50, 2);
+rimPink.position.set(-10, 5, -6);
+scene.add(rimPink);
+
+const rimGold = new THREE.PointLight(0xffd700, 2.5, 50, 2);
+rimGold.position.set(10, 5, -6);
+scene.add(rimGold);
+
+const rimPurple = new THREE.PointLight(0x9b59ff, 3, 50, 2);
+rimPurple.position.set(0, 8, -10);
+scene.add(rimPurple);
+
+const wishLight = new THREE.PointLight(0xffd700, 0, 22, 2);
+wishLight.position.set(0, 5, 0);
+scene.add(wishLight);
+
+// ==================== STARS ====================
+const starCount = 900;
+const starGeo = new THREE.BufferGeometry();
+const starPos = new Float32Array(starCount * 3);
+for (let i = 0; i < starCount; i++) {
+  const r = 30 + Math.random() * 80;
+  const theta = Math.random() * Math.PI * 2;
+  const phi = Math.acos(2 * Math.random() - 1);
+  starPos[i*3]   = r * Math.sin(phi) * Math.cos(theta);
+  starPos[i*3+1] = Math.abs(r * Math.cos(phi)) * 0.5 + 2;
+  starPos[i*3+2] = r * Math.sin(phi) * Math.sin(theta);
+}
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
+  color: 0xffffff, size: 0.18, transparent: true, opacity: 0.9,
+  blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true
+}));
+scene.add(stars);
+
+// ==================== CAKE ====================
+const cakeGroup = new THREE.Group();
+cakeGroup.position.y = -1.8;
+scene.add(cakeGroup);
+
+const plate = new THREE.Mesh(
+  new THREE.CylinderGeometry(4, 4, 0.15, 64),
+  new THREE.MeshStandardMaterial({ color: 0xffd700, roughness: 0.2, metalness: 0.85 })
+);
+plate.position.y = 0.075;
+plate.receiveShadow = true;
+cakeGroup.add(plate);
+
+const cakeBottom = new THREE.Mesh(
+  new THREE.CylinderGeometry(3.2, 3.2, 2.0, 64),
+  new THREE.MeshStandardMaterial({ color: 0xffb6c1, roughness: 0.6 })
+);
+cakeBottom.position.y = 1.15;
+cakeBottom.castShadow = true;
+cakeBottom.receiveShadow = true;
+cakeGroup.add(cakeBottom);
+
+const cakeMid = new THREE.Mesh(
+  new THREE.CylinderGeometry(3.3, 3.3, 0.3, 64),
+  new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
+);
+cakeMid.position.y = 2.3;
+cakeGroup.add(cakeMid);
+
+const cakeTop = new THREE.Mesh(
+  new THREE.CylinderGeometry(2.6, 2.6, 1.5, 64),
+  new THREE.MeshStandardMaterial({ color: 0xffe4e1, roughness: 0.5 })
+);
+cakeTop.position.y = 3.2;
+cakeTop.castShadow = true;
+cakeGroup.add(cakeTop);
+
+for (let i = 0; i < 40; i++) {
+  const a = (i / 40) * Math.PI * 2;
+  const drip = new THREE.Mesh(
+    new THREE.SphereGeometry(0.18, 12, 12),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 })
+  );
+  drip.position.set(Math.cos(a) * 3.22, 2.2, Math.sin(a) * 3.22);
+  drip.scale.y = 1.8;
+  cakeGroup.add(drip);
+}
+for (let i = 0; i < 30; i++) {
+  const a = (i / 30) * Math.PI * 2;
+  const drip = new THREE.Mesh(
+    new THREE.SphereGeometry(0.15, 12, 12),
+    new THREE.MeshStandardMaterial({ color: 0xff69b4, roughness: 0.3 })
+  );
+  drip.position.set(Math.cos(a) * 2.62, 3.95, Math.sin(a) * 2.62);
+  drip.scale.y = 1.7;
+  cakeGroup.add(drip);
+}
+
+// ==================== CANDLES ====================
+const flames = [];
+const candleCount = 5;
+for (let i = 0; i < candleCount; i++) {
+  const a = (i / candleCount) * Math.PI * 2 + Math.PI / 2;
+  const r = 1.4;
+  const x = Math.cos(a) * r;
+  const z = Math.sin(a) * r;
+  const candleH = 1.5;
+  const baseY = 3.95;
+
+  const candle = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.1, 0.1, candleH, 16),
+    new THREE.MeshStandardMaterial({
+      color: i % 2 === 0 ? 0xff69b4 : 0xffd700,
+      emissive: i % 2 === 0 ? 0xff1493 : 0xffa500,
+      emissiveIntensity: 0.35,
+      roughness: 0.4
+    })
+  );
+  candle.position.set(x, baseY + candleH / 2, z);
+  candle.castShadow = true;
+  cakeGroup.add(candle);
+
+  const wick = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.02, 0.02, 0.15, 8),
+    new THREE.MeshStandardMaterial({ color: 0x222222 })
+  );
+  wick.position.set(x, baseY + candleH + 0.075, z);
+  cakeGroup.add(wick);
+
+  const flameGroup = new THREE.Group();
+  flameGroup.position.set(x, baseY + candleH + 0.3, z);
+
+  const flame = new THREE.Mesh(
+    new THREE.ConeGeometry(0.14, 0.4, 16),
+    new THREE.MeshBasicMaterial({ color: 0xffdd44, transparent: true, opacity: 0.95 })
+  );
+  flameGroup.add(flame);
+
+  const core = new THREE.Mesh(
+    new THREE.ConeGeometry(0.07, 0.22, 12),
+    new THREE.MeshBasicMaterial({ color: 0xffffff })
+  );
+  core.position.y = -0.05;
+  flameGroup.add(core);
+
+  const glow = new THREE.Mesh(
+    new THREE.SphereGeometry(0.28, 16, 16),
+    new THREE.MeshBasicMaterial({
+      color: 0xffaa00, transparent: true, opacity: 0.15,
+      blending: THREE.AdditiveBlending
+    })
+  );
+  flameGroup.add(glow);
+
+  const flameLight = new THREE.PointLight(0xffaa00, 1.6, 4.5, 2);
+  flameGroup.add(flameLight);
+
+  flameGroup.userData = {
+    baseY: flameGroup.position.y,
+    phase: Math.random() * Math.PI * 2,
+    light: flameLight,
+    blownOut: false
+  };
+  cakeGroup.add(flameGroup);
+  flames.push(flameGroup);
+}
+
+// ==================== HEART GEOMETRY ====================
+function createHeartGeo() {
+  const shape = new THREE.Shape();
+  const x = 0, y = 0;
+  shape.moveTo(x + 5, y + 5);
+  shape.bezierCurveTo(x + 5, y + 5, x + 4, y, x, y);
+  shape.bezierCurveTo(x - 6, y, x - 6, y + 7, x - 6, y + 7);
+  shape.bezierCurveTo(x - 6, y + 11, x - 3, y + 15.4, x + 5, y + 19);
+  shape.bezierCurveTo(x + 12, y + 15.4, x + 16, y + 11, x + 16, y + 7);
+  shape.bezierCurveTo(x + 16, y + 7, x + 16, y, x + 10, y);
+  shape.bezierCurveTo(x + 7, y, x + 5, y + 5, x + 5, y + 5);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 4, bevelEnabled: true, bevelSegments: 2,
+    steps: 2, bevelSize: 2, bevelThickness: 2
+  });
+  geo.center();
+  geo.scale(0.05, 0.05, 0.05);
+  return geo;
+}
+const heartGeo = createHeartGeo();
+
+const heartColors = [0xff1493, 0xff69b4, 0xffd700, 0xff6b6b, 0xff91a4, 0x9b59ff];
+const hearts = [];
+for (let i = 0; i < 25; i++) {
+  const mat = new THREE.MeshStandardMaterial({
+    color: heartColors[Math.floor(Math.random() * heartColors.length)],
+    emissive: 0xff1493, emissiveIntensity: 0.4,
+    roughness: 0.3, metalness: 0.2
+  });
+  const heart = new THREE.Mesh(heartGeo, mat);
+  const angle = Math.random() * Math.PI * 2;
+  const radius = 5 + Math.random() * 6;
+  heart.position.set(
+    Math.cos(angle) * radius,
+    -3 + Math.random() * 11,
+    Math.sin(angle) * radius
+  );
+  heart.scale.setScalar(0.4 + Math.random() * 0.7);
+  heart.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+  heart.userData = {
+    floatSpeed: 0.3 + Math.random() * 0.6,
+    rotateSpeed: (Math.random() - 0.5) * 0.6,
+    phase: Math.random() * Math.PI * 2,
+    baseY: heart.position.y,
+    baseRotX: heart.rotation.x,
+    baseRotY: heart.rotation.y,
+    baseRotZ: heart.rotation.z
+  };
+  scene.add(heart);
+  hearts.push(heart);
+}
+
+// ==================== BALLOONS ====================
+function createBalloon(color) {
+  const g = new THREE.Group();
+  const bGeo = new THREE.SphereGeometry(0.6, 32, 32);
+  bGeo.scale(1, 1.3, 1);
+  const b = new THREE.Mesh(bGeo, new THREE.MeshStandardMaterial({
+    color, roughness: 0.2, metalness: 0.1,
+    emissive: color, emissiveIntensity: 0.12
+  }));
+  g.add(b);
+  const knot = new THREE.Mesh(
+    new THREE.ConeGeometry(0.1, 0.15, 8),
+    new THREE.MeshStandardMaterial({ color })
+  );
+  knot.position.y = -0.85;
+  knot.rotation.x = Math.PI;
+  g.add(knot);
+  const str = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.008, 0.008, 3, 4),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 })
+  );
+  str.position.y = -2.4;
+  g.add(str);
+  return g;
+}
+
+const balloonColors = [0xff69b4, 0xffd700, 0x9b59ff, 0x00d9ff, 0xff6b6b];
+const balloons = [];
+for (let i = 0; i < 8; i++) {
+  const b = createBalloon(balloonColors[i % balloonColors.length]);
+  const a = (i / 8) * Math.PI * 2;
+  const r = 8 + Math.random() * 3;
+  b.position.set(Math.cos(a) * r, 3 + Math.random() * 4, Math.sin(a) * r);
+  b.scale.setScalar(0.85 + Math.random() * 0.4);
+  b.userData = {
+    phase: Math.random() * Math.PI * 2,
+    baseY: b.position.y,
+    floatAmp: 0.3 + Math.random() * 0.35
+  };
+  scene.add(b);
+  balloons.push(b);
+}
+
+// ==================== CONFETTI ====================
+const confettiCount = 280;
+const confettiGeo = new THREE.BufferGeometry();
+const cPos = new Float32Array(confettiCount * 3);
+const cCol = new Float32Array(confettiCount * 3);
+const cData = [];
+const cPall = [0xff69b4, 0xffd700, 0x9b59ff, 0x00d9ff, 0xff6b6b, 0xffa500, 0xffffff];
+for (let i = 0; i < confettiCount; i++) {
+  cPos[i*3]   = (Math.random() - 0.5) * 32;
+  cPos[i*3+1] = Math.random() * 22 + 5;
+  cPos[i*3+2] = (Math.random() - 0.5) * 32;
+  const c = new THREE.Color(cPall[Math.floor(Math.random() * cPall.length)]);
+  cCol[i*3] = c.r; cCol[i*3+1] = c.g; cCol[i*3+2] = c.b;
+  cData.push({
+    speed: 0.025 + Math.random() * 0.055,
+    phase: Math.random() * Math.PI * 2,
+    sway: 0.5 + Math.random() * 1.2
+  });
+}
+confettiGeo.setAttribute('position', new THREE.BufferAttribute(cPos, 3));
+confettiGeo.setAttribute('color', new THREE.BufferAttribute(cCol, 3));
+const confetti = new THREE.Points(confettiGeo, new THREE.PointsMaterial({
+  size: 0.16, vertexColors: true, transparent: true, opacity: 0.95,
+  blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true
+}));
+scene.add(confetti);
+
+// ==================== STATE ====================
+let phase = 'idle';
+let blowStartTime = 0;
+let grantProgress = 0;
+let fireworksEndTime = 0;
+let fireworkTimer = 0;
+
+const smokeParticles = [];
+const fireworkParticles = [];
+const ringWaves = [];
+const celebrationHearts = [];
+
+const fwColors = [0xff1493, 0xffd700, 0x00d9ff, 0xff6b6b, 0x9b59ff, 0x00ff88, 0xffa500];
+
+function spawnSmoke(pos) {
+  for (let i = 0; i < 12; i++) {
+    const geo = new THREE.SphereGeometry(0.08 + Math.random() * 0.05, 8, 8);
+    const mat = new THREE.MeshBasicMaterial({
+      color: 0xcccccc, transparent: true, opacity: 0.7, depthWrite: false
+    });
+    const p = new THREE.Mesh(geo, mat);
+    p.position.copy(pos);
+    p.position.x += (Math.random() - 0.5) * 0.15;
+    p.position.z += (Math.random() - 0.5) * 0.15;
+    p.userData = {
+      vel: new THREE.Vector3(
+        (Math.random() - 0.5) * 0.04,
+        0.06 + Math.random() * 0.04,
+        (Math.random() - 0.5) * 0.04
+      ),
+      life: 0,
+      maxLife: 2 + Math.random() * 1.5
+    };
+    scene.add(p);
+    smokeParticles.push(p);
+  }
+}
+
+function blowOutFlame(index) {
+  const flame = flames[index];
+  if (!flame || flame.userData.blownOut) return;
+  flame.userData.blownOut = true;
+  const worldPos = new THREE.Vector3();
+  flame.getWorldPosition(worldPos);
+  spawnSmoke(worldPos);
+}
+
+function spawnFirework(pos) {
+  const color = fwColors[Math.floor(Math.random() * fwColors.length)];
+  const count = 40;
+  for (let i = 0; i < count; i++) {
+    const geo = new THREE.SphereGeometry(0.07, 6, 6);
+    const mat = new THREE.MeshBasicMaterial({
+      color, transparent: true, opacity: 1,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    const p = new THREE.Mesh(geo, mat);
+    p.position.copy(pos);
+    const speed = 0.08 + Math.random() * 0.14;
+    const dir = new THREE.Vector3(
+      Math.random() - 0.5,
+      Math.random() - 0.5,
+      Math.random() - 0.5
+    ).normalize().multiplyScalar(speed);
+    p.userData = { vel: dir, life: 0, maxLife: 1.8 + Math.random() * 0.6 };
+    scene.add(p);
+    fireworkParticles.push(p);
+  }
+}
+
+function spawnRingWave(y, delay = 0) {
+  setTimeout(() => {
+    const geo = new THREE.RingGeometry(0.4, 0.6, 64);
+    const mat = new THREE.MeshBasicMaterial({
+      color: 0xffd700, side: THREE.DoubleSide,
+      transparent: true, opacity: 0.95,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    const ring = new THREE.Mesh(geo, mat);
+    ring.position.set(0, y, 0);
+    ring.rotation.x = -Math.PI / 2;
+    ring.userData = { life: 0, maxLife: 2.5 };
+    scene.add(ring);
+    ringWaves.push(ring);
+  }, delay);
+}
+
+function spawnCelebrationHeart() {
+  const color = heartColors[Math.floor(Math.random() * heartColors.length)];
+  const mat = new THREE.MeshStandardMaterial({
+    color, emissive: color, emissiveIntensity: 1.2,
+    roughness: 0.2, transparent: true, opacity: 1
+  });
+  const h = new THREE.Mesh(heartGeo, mat);
+  const angle = Math.random() * Math.PI * 2;
+  const radius = Math.random() * 3;
+  h.position.set(
+    Math.cos(angle) * radius,
+    -1 + Math.random() * 2,
+    Math.sin(angle) * radius
+  );
+  h.scale.setScalar(0.5 + Math.random() * 0.8);
+  h.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+  h.userData = {
+    vel: new THREE.Vector3(
+      (Math.random() - 0.5) * 0.04,
+      0.12 + Math.random() * 0.15,
+      (Math.random() - 0.5) * 0.04
+    ),
+    life: 0,
+    maxLife: 3 + Math.random() * 2,
+    rotSpeed: (Math.random() - 0.5) * 0.15,
+    baseScale: h.scale.x
+  };
+  scene.add(h);
+  celebrationHearts.push(h);
+}
+
+function spawnCelebrationHearts() {
+  for (let i = 0; i < 50; i++) {
+    setTimeout(spawnCelebrationHeart, i * 80);
+  }
+}
+
+// ==================== BLOW + GRANT ====================
+function startBlow() {
+  if (phase !== 'idle') return;
+  phase = 'blowing';
+  blowStartTime = clock.getElapsedTime();
+
+  document.getElementById('blowBtn').classList.add('hidden');
+  document.getElementById('wishPrompt').classList.add('hidden');
+
+  playBlowSound();
+
+  flames.forEach((f, i) => {
+    setTimeout(() => blowOutFlame(i), i * 130);
+  });
+
+  setTimeout(triggerGranted, 1800);
+}
+
+function triggerGranted() {
+  if (phase !== 'blowing') return;
+  phase = 'granted';
+  grantProgress = 0;
+
+  const flash = document.getElementById('flash');
+  flash.classList.add('show');
+  setTimeout(() => flash.classList.remove('show'), 80);
+
+  document.getElementById('grantedText').classList.add('show');
+  document.getElementById('signature').classList.add('glow');
+
+  playSparkle();
+  setTimeout(playHappyBirthday, 600);
+
+  spawnRingWave(1.5, 0);
+  spawnRingWave(2.5, 200);
+  spawnRingWave(3.5, 400);
+  spawnCelebrationHearts();
+
+  spawnFirework(new THREE.Vector3(0, 5, 0));
+  spawnFirework(new THREE.Vector3(-6, 6, -3));
+  spawnFirework(new THREE.Vector3(6, 5, 3));
+
+  fireworksEndTime = clock.getElapsedTime() + 8;
+}
+
+document.getElementById('blowBtn').addEventListener('click', startBlow);
+
+// ==================== ANIMATE ====================
+const clock = new THREE.Clock();
+let prevT = 0;
+let camAngle = 0;
+let camR = 14;
+const camH = 4.5;
+
+function easeInOut(t) {
+  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  const t = clock.getElapsedTime();
+  const dt = Math.min(t - prevT, 0.05);
+  prevT = t;
+
+  const orbitSpeed = phase === 'granted' ? 0.0025 + grantProgress * 0.005 : 0.0025;
+  camAngle += orbitSpeed;
+  if (phase === 'granted') camR = 14 + Math.min(4, grantProgress * 4);
+  camera.position.x = Math.sin(camAngle) * camR;
+  camera.position.z = Math.cos(camAngle) * camR;
+  camera.position.y = camH + Math.sin(t * 0.3) * 0.6;
+  camera.lookAt(0, 1.5, 0);
+
+  if (phase === 'idle') {
+    wishLight.intensity = 0;
+  } else if (phase === 'blowing') {
+    const elapsed = t - blowStartTime;
+    wishLight.intensity = Math.min(8, elapsed * 5);
+  } else if (phase === 'granted') {
+    wishLight.intensity = 8;
+  }
+
+  flames.forEach(f => {
+    if (f.userData.blownOut) {
+      f.scale.multiplyScalar(0.85);
+      if (f.scale.x < 0.02) {
+        f.visible = false;
+        if (f.userData.light) f.userData.light.intensity = 0;
+      } else {
+        f.rotation.z += (Math.random() - 0.5) * 0.1;
+        if (f.userData.light) f.userData.light.intensity *= 0.88;
+      }
+    } else {
+      const flicker = Math.sin(t * 13 + f.userData.phase) * 0.06 + 1;
+      f.scale.set(flicker, 0.9 + Math.sin(t * 16 + f.userData.phase) * 0.1, flicker);
+      f.position.y = f.userData.baseY + Math.sin(t * 11 + f.userData.phase) * 0.03;
+      if (f.userData.light) {
+        f.userData.light.intensity = 1.3 + Math.sin(t * 16 + f.userData.phase) * 0.6;
+      }
+    }
+  });
+
+  for (let i = smokeParticles.length - 1; i >= 0; i--) {
+    const s = smokeParticles[i];
+    s.userData.life += dt;
+    s.position.add(s.userData.vel);
+    s.userData.vel.y *= 0.99;
+    const p = s.userData.life / s.userData.maxLife;
+    s.material.opacity = 0.7 * (1 - p);
+    s.scale.setScalar(1 + p * 1.8);
+    if (p >= 1) {
+      scene.remove(s);
+      s.geometry.dispose();
+      s.material.dispose();
+      smokeParticles.splice(i, 1);
+    }
+  }
+
+  hearts.forEach(h => {
+    h.position.y = h.userData.baseY + Math.sin(t * h.userData.floatSpeed + h.userData.phase) * 0.6;
+    h.rotation.y = h.userData.baseRotY + t * h.userData.rotateSpeed;
+    h.rotation.x = h.userData.baseRotX + Math.sin(t * h.userData.floatSpeed * 0.5 + h.userData.phase) * 0.3;
+  });
+
+  balloons.forEach(b => {
+    b.position.y = b.userData.baseY + Math.sin(t * 0.8 + b.userData.phase) * b.userData.floatAmp;
+    b.rotation.z = Math.sin(t * 0.6 + b.userData.phase) * 0.1;
+    b.rotation.x = Math.sin(t * 0.5 + b.userData.phase) * 0.05;
+  });
+
+  const pos = confettiGeo.attributes.position.array;
+  for (let i = 0; i < confettiCount; i++) {
+    pos[i*3+1] -= cData[i].speed;
+    pos[i*3]   += Math.sin(t * 2 + cData[i].phase) * 0.02 * cData[i].sway;
+    if (pos[i*3+1] < -5) {
+      pos[i*3+1] = 20 + Math.random() * 5;
+      pos[i*3]   = (Math.random() - 0.5) * 32;
+      pos[i*3+2] = (Math.random() - 0.5) * 32;
+    }
+  }
+  confettiGeo.attributes.position.needsUpdate = true;
+
+  stars.rotation.y = t * 0.012;
+  stars.material.opacity = 0.75 + Math.sin(t * 2) * 0.15;
+
+  if (phase === 'granted') {
+    grantProgress = Math.min(1, grantProgress + dt * 0.6);
+    const e = easeInOut(grantProgress);
+    bgUniforms.topColor.value.lerpColors(skyIdle.top, skyGranted.top, e);
+    bgUniforms.midColor.value.lerpColors(skyIdle.mid, skyGranted.mid, e);
+    bgUniforms.botColor.value.lerpColors(skyIdle.bot, skyGranted.bot, e);
+    scene.fog.color.lerpColors(fogIdle, fogGranted, e);
+    ambientLight.intensity = 0.55 + e * 0.4;
+  }
+
+  if (phase === 'granted' && t < fireworksEndTime) {
+    fireworkTimer += dt;
+    if (fireworkTimer > 0.3) {
+      fireworkTimer = 0;
+      spawnFirework(new THREE.Vector3(
+        (Math.random() - 0.5) * 14,
+        3 + Math.random() * 5,
+        (Math.random() - 0.5) * 14
+      ));
+    }
+  }
+
+  for (let i = fireworkParticles.length - 1; i >= 0; i--) {
+    const p = fireworkParticles[i];
+    p.userData.life += dt;
+    p.position.add(p.userData.vel);
+    p.userData.vel.y -= dt * 0.06;
+    p.userData.vel.multiplyScalar(0.985);
+    const lifeRatio = p.userData.life / p.userData.maxLife;
+    p.material.opacity = Math.max(0, 1 - lifeRatio);
+    p.scale.setScalar(1 - lifeRatio * 0.5);
+    if (lifeRatio >= 1) {
+      scene.remove(p);
+      p.geometry.dispose();
+      p.material.dispose();
+      fireworkParticles.splice(i, 1);
+    }
+  }
+
+  for (let i = ringWaves.length - 1; i >= 0; i--) {
+    const ring = ringWaves[i];
+    ring.userData.life += dt;
+    const p = ring.userData.life / ring.userData.maxLife;
+    ring.scale.setScalar(1 + p * 20);
+    ring.material.opacity = Math.max(0, 0.95 * (1 - p));
+    if (p >= 1) {
+      scene.remove(ring);
+      ring.geometry.dispose();
+      ring.material.dispose();
+      ringWaves.splice(i, 1);
+    }
+  }
+
+  for (let i = celebrationHearts.length - 1; i >= 0; i--) {
+    const h = celebrationHearts[i];
+    h.userData.life += dt;
+    h.position.add(h.userData.vel);
+    h.userData.vel.y *= 0.996;
+    h.rotation.x += h.userData.rotSpeed;
+    h.rotation.y += h.userData.rotSpeed * 0.7;
+    const p = h.userData.life / h.userData.maxLife;
+    h.material.opacity = Math.max(0, 1 - Math.pow(p, 2));
+    h.scale.setScalar(h.userData.baseScale * (0.5 + p * 1.2));
+    if (p >= 1) {
+      scene.remove(h);
+      h.material.dispose();
+      celebrationHearts.splice(i, 1);
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+
+animate();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
