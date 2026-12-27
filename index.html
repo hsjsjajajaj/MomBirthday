@@ -292,7 +292,7 @@
   <div class="title">تولدت مبارک مامان ❤️</div>
   <div class="wish-prompt" id="wishPrompt">✨ آرزو کن مامان، بعد فوت کن ✨</div>
   <div class="granted-text" id="grantedText">🎉 آرزوت برآورده شد 🎉</div>
-  <div class="signature" id="signature">از طرف عارف 💝</div>
+  <div class="signature" id="signature">از طرف عارف و عرشیا 💝</div>
 </div>
 <button class="blow-btn" id="blowBtn">🌬️ فوت کن!</button>
 <div class="flash" id="flash"></div>
@@ -329,7 +329,6 @@ function playHeartbeat() {
   if (audioCtx.state === 'suspended') audioCtx.resume();
   const now = audioCtx.currentTime;
 
-  // Lub
   const osc1 = audioCtx.createOscillator();
   osc1.type = 'sine';
   osc1.frequency.setValueAtTime(68, now);
@@ -342,7 +341,6 @@ function playHeartbeat() {
   osc1.start(now);
   osc1.stop(now + 0.32);
 
-  // Dub
   const osc2 = audioCtx.createOscillator();
   osc2.type = 'sine';
   osc2.frequency.setValueAtTime(58, now + 0.22);
@@ -362,7 +360,6 @@ function startHeartbeat() {
   if (heartbeatInterval) return;
   initAudio();
   if (audioCtx.state === 'suspended') audioCtx.resume();
-  // Restart CSS animation to sync with sound
   const svg = document.getElementById('heartSvg');
   if (svg) {
     svg.style.animation = 'none';
@@ -385,7 +382,6 @@ function playExplosion() {
   if (audioCtx.state === 'suspended') audioCtx.resume();
   const now = audioCtx.currentTime;
 
-  // Low boom
   const osc = audioCtx.createOscillator();
   osc.type = 'sine';
   osc.frequency.setValueAtTime(150, now);
@@ -397,7 +393,6 @@ function playExplosion() {
   osc.start(now);
   osc.stop(now + 0.85);
 
-  // Noise burst (crackle)
   const bufferSize = audioCtx.sampleRate * 0.6;
   const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
   const data = buffer.getChannelData(0);
@@ -516,10 +511,8 @@ heartBtn.addEventListener('click', () => {
   if (introClicked) return;
   introClicked = true;
 
-  // 1) Start heartbeat sound + synced beating animation
   startHeartbeat();
 
-  // 2) After ~2.5s of beating, EXPLODE
   setTimeout(() => {
     stopHeartbeat();
 
@@ -531,12 +524,10 @@ heartBtn.addEventListener('click', () => {
 
     playExplosion();
 
-    // Flash
     const flashEl = document.getElementById('flash');
     flashEl.classList.add('show');
     setTimeout(() => flashEl.classList.remove('show'), 100);
 
-    // 3) Fade intro to reveal main scene
     setTimeout(() => {
       intro.classList.add('fade-out');
       document.body.classList.remove('intro-active');
